@@ -117,3 +117,45 @@ git commit -m 'updated workflow configuration'
 
 git push
 ```
+
+## Resolve aioredis Error
+
+The following errors were reported in the Test workflow run after the latest push:
+
+```txt
+>   class TimeoutError(asyncio.TimeoutError, builtins.TimeoutError, RedisError):
+E   TypeError: duplicate base class TimeoutError
+```
+
+### Replace aioredis with redis
+
+**In requirements.txt:**
+
+```bash
+# replace aioredis==2.0.1 with:
+redis==8.2.0
+```
+
+```bash
+pip uninstall aioredis
+
+pip install -r requirements.txt
+
+pip check
+```
+
+### Update import in app/auth/redis.py
+
+```py
+import redis.asyncio as aioredis
+```
+
+### Commit and push changes
+
+```bash
+git add .
+
+git commit -m 'replaced aioredis with redis 8.2.0 for workflow compatibility'
+
+git push
+```
