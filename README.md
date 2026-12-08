@@ -67,3 +67,53 @@ git commit -m 'Initial commit'
 
 git push -u origin main
 ```
+
+# Establish Working CI Pipeline
+
+## Update versions in test.yml
+
+### Set Ubuntu version
+
+Set to following version for test, security, and deploy workflows.
+
+```yml
+runs-on: ubuntu-24.04
+```
+
+### Set Postgres version
+
+```yml
+image: postgres:17
+```
+
+### Set Python version
+
+```yml
+python-version: '3.11.15'
+```
+
+## Install and Verify Dependencies
+
+### Install project dependencies
+
+```bash
+# Update pip
+python3 -m pip install --upgrade pip
+
+pip install -r requirements.txt
+```
+
+### Verify dependency compatibility 
+
+```bash
+pip check
+```
+### Commit and push workflow changes
+
+```bash
+git add .
+
+git commit -m 'updated workflow configuration'
+
+git push
+```
