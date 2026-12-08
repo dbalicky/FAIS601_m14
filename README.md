@@ -179,3 +179,67 @@ git commit -m 'updated python version in Dockerfile to 3.11-slim'
 
 git push
 ```
+
+## Update Vulnerable Dependencies
+
+### Update following versions in requirements.txt
+
+```txt
+anyio==4.14.2
+certifi==2026.10.18
+cffi==2.0.0
+cryptography==50.0.0
+dnspython==2.9.2
+fastapi==0.165.0
+h11==0.16.0
+httpcore==1.0.9
+pyasn1==0.6.5
+python-jose==3.5.0
+python-multipart==0.0.30
+starlette>=1.3.1
+urllib3==2.8.0
+```
+
+### Update setuptools version install in Dockerfile
+
+```dockerfile
+RUN python -m pip install --no-cache-dir --upgrade pip "setuptools>=78.1.1" wheel
+```
+
+### Remove pip from runtime Docker image
+
+This step is required due to Trivy scanner incorrectly detecting outdated setuptools version.
+
+**Update in Dockerfile:**
+
+```dockerfile
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt && \
+    python -m pip check && \
+    python -m pip uninstall -y pip
+```
+
+### Verify dependency compatibility
+
+```bash
+pip install --dry-run -r requirements.txt
+
+pip install -r requirements.txt
+
+pip check
+```
+
+**Output:**
+```txt
+No broken requirements found.
+```
+
+### Commit and push changes
+
+```bash
+git add .
+
+git commit -m 'updated dockerfile, verified dependency compatibility, and resolved trivy security vulnerabilities'
+
+git push
+```
