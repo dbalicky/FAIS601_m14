@@ -159,3 +159,23 @@ git commit -m 'replaced aioredis with redis 8.2.0 for workflow compatibility'
 
 git push
 ```
+
+# Verify Working Security and Vulnerability Workflow
+
+## Fix Docker Image Build Failure
+
+### Update Python version in Dockerfile
+
+```dockerfile
+FROM python:3.11-slim
+```
+
+### Commit and push changes
+
+```bash
+git add .
+
+git commit -m 'updated python version in Dockerfile to 3.11-slim'
+
+git push
+```
