@@ -243,3 +243,80 @@ git commit -m 'updated dockerfile, verified dependency compatibility, and resolv
 
 git push
 ```
+
+# Docker Deployment
+
+## Docker Hub Repository Configuration
+
+### Create Docker repository
+
+Create dbal7/fais601_m14 repo in Docker hub.
+
+Create personal access tokens in docker and add to secrets in Github.
+
+### Update Docker tags in test.yml
+
+```yml
+tags: |
+    dbal7/fais601_m14:latest
+    dbal7/fais601_m14:${{ github.sha }}
+platforms: linux/amd64,linux/arm64
+cache-from: type=registry,ref=dbal7/fais601_m14:cache
+cache-to: type=inline,mode=max
+```
+
+## Build and Deploy Docker Image
+
+### Build and test containers
+
+```bash
+docker compose up --build -d
+```
+
+### Check running containers
+
+```bash
+docker compose ps
+```
+
+### Verify image successfully created
+
+```bash
+docker images
+```
+
+### Tag local Docker image to Docker hub repository
+
+```bash
+docker tag a14-web:latest dbal7/fais601_m14:latest
+```
+
+### Push tagged image to docker
+
+```bash
+docker push dbal7/fais601_m14:latest
+```
+
+## Test and Push Changes
+
+### Perform pytest
+
+```bash
+pytest
+```
+
+**Output:**
+
+```bash
+99 passed, 1 skipped in 6.15s
+```
+
+### Commit and pushed changes
+
+```bash
+git add .
+
+git commit -m 'configured Docker repo; built, tested and tagged image to Docker hub'
+
+git push
+```
