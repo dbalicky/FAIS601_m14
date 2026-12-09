@@ -538,3 +538,34 @@ git commit -m 'implemented playwright testing for front-end ui'
 
 git push
 ```
+
+# Application and Testing Usage
+
+## Front-end Application
+
+```bash
+docker compose up --build -d
+```
+
+- Homepage: http://localhost:8000
+- Registration: http://localhost:8000/register
+- Login: http://localhost:8000/login
+- Swagger API: http://localhost:8000/docs
+
+## Run Playwright Tests
+
+Run in virtual environment with chromium installed:
+
+```bash
+pytest tests/e2e/test_auth_ui.py -v --no-cov
+```
+
+## Run all tests
+
+```bash
+pytest
+```
+
+# DockerHub Repository
+
+https://hub.docker.com/repository/docker/dbal7/fais601_m14
