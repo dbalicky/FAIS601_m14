@@ -320,3 +320,82 @@ git commit -m 'configured Docker repo; built, tested and tagged image to Docker 
 
 git push
 ```
+
+# Addressing Docker Deployment Issues
+
+## Fix Internal Server Errors
+
+Internal server errors when accessing localhost:8000.
+
+### Inspect Docker container logs
+
+```bash
+docker compose logs --tail=100 web
+```
+Issue traces to TemplateResponse return statement in main.py
+
+```bash
+web-1  |     File "/app/app/main.py", line 96, in read_index
+web-1  |     return templates.TemplateResponse("index.html", {"request": request})
+```
+
+### Update TemplateResponse syntax in app/main.py
+
+**Replace the following lines:**
+
+```py
+return templates.TemplateResponse("index.html", {"request": request})
+...
+return templates.TemplateResponse("login.html", {"request": request})
+...
+return templates.TemplateResponse("register.html", {"request": request})
+...
+return templates.TemplateResponse("dashboard.html", {"request": request})
+...
+return templates.TemplateResponse("view_calculation.html", {"request": request, "calc_id": calc_id})
+...
+return templates.TemplateResponse("edit_calculation.html", {"request": request, "calc_id": calc_id})
+
+```
+
+**With:**
+
+```py
+return templates.TemplateResponse(request=request, name="index.html")
+...
+return templates.TemplateResponse(request=request, name="login.html")
+...
+return templates.TemplateResponse(request=request, name="register.html")
+...
+return templates.TemplateResponse(request=request, name="dashboard.html")
+...
+return templates.TemplateResponse(request=request, name="view_calculation.html", context={"calc_id": calc_id})
+...
+return templates.TemplateResponse(request=request, name="edit_calculation.html", context={"calc_id": calc_id})
+```
+
+### Rebuild Docker container and verify status
+
+```bash
+docker compose up --build -d
+
+docker compose ps
+```
+
+**Verify that index, login, register, and dashboard pages on localhost:8000 load without error**
+
+### Push tagged Docker image to Docker hub
+
+```bash
+docker push dbal7/fais601_m14:latest
+```
+
+### Commit and push changes
+
+```bash
+git add .
+
+git commit -m 'fixed template response parameters in main.py that led to internal server errors with localhost:8000'
+
+git push
+```
